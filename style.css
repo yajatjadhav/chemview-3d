@@ -1,64 +1,205 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ChemView 3D — Interactive Molecule Explorer</title>
-  <link rel="stylesheet" href="style.css" />
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/3Dmol/3.0.0/3Dmol-min.js"></script>
-</head>
-<body>
-  <header>
-    <h1>ChemView 3D</h1>
-    <p>Interactive Organic & Biological Molecule Explorer</p>
-  </header>
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: system-ui, -apple-system, sans-serif;
+}
 
-  <main class="workspace">
-    <!-- Left Sidebar: Search + Preset Molecules -->
-    <aside class="panel sidebar">
-      <h2>Search Any Molecule</h2>
-      <form id="search-form" class="search-box">
-        <input type="text" id="search-input" placeholder="e.g. Serotonin, Ethanol..." required />
-        <button type="submit">Load</button>
-      </form>
-      <p id="search-status" class="status-text"></p>
+body {
+  background: #0f172a;
+  color: #f1f5f9;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
 
-      <h2 style="margin-top: 1.2rem;">Featured Presets</h2>
-      <div id="molecule-list" class="btn-list"></div>
-    </aside>
+header {
+  padding: 1rem 2rem;
+  background: #1e293b;
+  border-bottom: 1px solid #334155;
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+}
 
-    <!-- Center: 3D Viewer Canvas -->
-    <section class="panel viewer-section">
-      <div class="toolbar">
-        <button class="style-btn active" data-style="ballstick">Ball & Stick</button>
-        <button class="style-btn" data-style="sphere">Space-Filling</button>
-        <button class="style-btn" data-style="stick">Stick</button>
-        <button id="spin-btn">Auto-Spin: OFF</button>
-      </div>
-      <div id="atom-banner" class="atom-banner">Click any atom on the 3D model to inspect element details</div>
-      <div id="viewer-container"></div>
-      <p class="hint">Drag to rotate • Scroll to zoom • Click an atom to inspect</p>
-    </section>
+header h1 {
+  font-size: 1.4rem;
+  color: #38bdf8;
+}
 
-    <!-- Right Sidebar: Chemistry Breakdown -->
-    <aside class="panel info-panel">
-      <h2 id="mol-name">Caffeine</h2>
-      <span id="mol-formula" class="badge">C8H10N4O2</span>
-      <div class="info-block">
-        <h3>Molar Mass</h3>
-        <p id="mol-mass">194.19 g/mol</p>
-      </div>
-      <div class="info-block">
-        <h3>Key Functional Groups / IUPAC</h3>
-        <p id="mol-groups">Amide, Alkene, Imidazole Ring</p>
-      </div>
-      <div class="info-block">
-        <h3>Overview</h3>
-        <p id="mol-desc">Natural alkaloid stimulant that blocks adenosine receptors, preventing drowsiness.</p>
-      </div>
-    </aside>
-  </main>
+header p {
+  font-size: 0.9rem;
+  color: #94a3b8;
+}
 
-  <script src="script.js"></script>
-</body>
-</html>
+.workspace {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 260px 1fr 300px;
+  gap: 1rem;
+  padding: 1rem;
+}
+
+.panel {
+  background: #1e293b;
+  border: 1px solid #334155;
+  border-radius: 12px;
+  padding: 1.2rem;
+}
+
+h2 {
+  font-size: 1rem;
+  margin-bottom: 0.75rem;
+  color: #e2e8f0;
+}
+
+.search-box {
+  display: flex;
+  gap: 0.4rem;
+}
+
+.search-box input {
+  flex: 1;
+  min-width: 0;
+  background: #0f172a;
+  border: 1px solid #475569;
+  color: #f8fafc;
+  padding: 0.5rem 0.65rem;
+  border-radius: 6px;
+  font-size: 0.85rem;
+}
+
+.search-box button {
+  background: #38bdf8;
+  color: #0f172a;
+  border: none;
+  padding: 0.5rem 0.85rem;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+.status-text {
+  font-size: 0.78rem;
+  color: #94a3b8;
+  margin-top: 0.4rem;
+  min-height: 1rem;
+}
+
+.btn-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.mol-btn {
+  background: #0f172a;
+  color: #cbd5e1;
+  border: 1px solid #334155;
+  padding: 0.6rem 0.85rem;
+  border-radius: 8px;
+  text-align: left;
+  cursor: pointer;
+  transition: 0.15s;
+  font-size: 0.9rem;
+}
+
+.mol-btn:hover, .mol-btn.active {
+  background: #0284c7;
+  color: #ffffff;
+  border-color: #38bdf8;
+}
+
+.viewer-section {
+  display: flex;
+  flex-direction: column;
+}
+
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 0.65rem;
+}
+
+.toolbar button {
+  background: #0f172a;
+  color: #e2e8f0;
+  border: 1px solid #475569;
+  padding: 0.45rem 0.8rem;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 0.85rem;
+}
+
+.toolbar button.active {
+  background: #38bdf8;
+  color: #0f172a;
+  font-weight: 600;
+}
+
+.atom-banner {
+  background: #0f172a;
+  border: 1px solid #334155;
+  color: #38bdf8;
+  padding: 0.45rem 0.75rem;
+  border-radius: 6px;
+  font-size: 0.84rem;
+  margin-bottom: 0.65rem;
+}
+
+#viewer-container {
+  position: relative;
+  width: 100%;
+  flex: 1;
+  min-height: 410px;
+  background: #020617;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.hint {
+  text-align: center;
+  font-size: 0.8rem;
+  color: #64748b;
+  margin-top: 0.6rem;
+}
+
+.badge {
+  display: inline-block;
+  background: #0284c7;
+  color: #fff;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  margin-bottom: 1rem;
+}
+
+.info-block {
+  margin-bottom: 1rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid #334155;
+}
+
+.info-block h3 {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #94a3b8;
+  margin-bottom: 0.3rem;
+}
+
+.info-block p {
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: #e2e8f0;
+  word-break: break-word;
+}
+
+@media (max-width: 900px) {
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+}
