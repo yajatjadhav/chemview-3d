@@ -1,6 +1,9 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:opsz,wght@6..72,500;6..72,600&family=Plus+Jakarta+Sans:wght@400;500;600&display=swap');
 
 :root {
+  --font-serif: 'Newsreader', Georgia, serif;
+  --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-mono: 'IBM Plex Mono', monospace;
   --bg-page: #f5f5f2;
   --bg-surface: #ffffff;
   --bg-subtle: #ecece6;
@@ -9,6 +12,8 @@
   --text-main: #18181b;
   --text-muted: #52525b;
   --accent: #0f766e;
+  --note-bg: #f0fdfa;
+  --note-border: #99f6e4;
 }
 
 body.dark-mode {
@@ -20,6 +25,8 @@ body.dark-mode {
   --text-main: #f4f4f5;
   --text-muted: #a1a1aa;
   --accent: #2dd4bf;
+  --note-bg: #042f2e;
+  --note-border: #115e59;
 }
 
 * {
@@ -31,7 +38,7 @@ body.dark-mode {
 body {
   background: var(--bg-page);
   color: var(--text-main);
-  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: var(--font-sans);
   min-height: 100vh;
   display: flex;
   flex-direction: column;
@@ -53,22 +60,23 @@ header {
 .header-title {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.7rem;
   flex-wrap: wrap;
 }
 
 header h1 {
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 1.1rem;
+  font-family: var(--font-serif);
+  font-size: 1.35rem;
   font-weight: 600;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
 }
 
 .version-tag {
+  font-family: var(--font-mono);
   background: var(--accent);
   color: #ffffff;
-  font-size: 0.72rem;
-  padding: 0.1rem 0.35rem;
+  font-size: 0.7rem;
+  padding: 0.12rem 0.38rem;
   border-radius: 3px;
   vertical-align: middle;
 }
@@ -88,20 +96,20 @@ header p {
 
 .header-actions {
   display: flex;
-  gap: 0.5rem;
+  gap: 0.45rem;
+  flex-wrap: wrap;
 }
 
 .header-btn {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   background: var(--bg-subtle);
   color: var(--text-main);
   border: 1px solid var(--border);
-  padding: 0.4rem 0.8rem;
+  padding: 0.4rem 0.75rem;
   border-radius: 4px;
-  font-size: 0.76rem;
-  font-weight: 600;
+  font-size: 0.74rem;
+  font-weight: 500;
   cursor: pointer;
-  transition: border-color 0.15s;
 }
 
 .header-btn:hover {
@@ -111,7 +119,7 @@ header p {
 .workspace {
   flex: 1;
   display: grid;
-  grid-template-columns: 260px 1fr 320px;
+  grid-template-columns: 265px 1fr 330px;
   gap: 1px;
   background: var(--border);
   border-bottom: 1px solid var(--border);
@@ -119,16 +127,39 @@ header p {
 
 .panel {
   background: var(--bg-surface);
-  padding: 1.35rem;
+  padding: 1.3rem;
 }
 
 h2 {
-  font-size: 0.72rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--text-muted);
-  margin-bottom: 0.8rem;
+  margin-bottom: 0.75rem;
+}
+
+.section-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 1.35rem;
+  margin-bottom: 0.75rem;
+}
+
+.section-row h2 {
+  margin-bottom: 0;
+}
+
+.shortcut-badge {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  color: var(--text-muted);
+  background: var(--bg-page);
+  border: 1px solid var(--border);
+  padding: 0.15rem 0.4rem;
+  border-radius: 3px;
 }
 
 .search-box {
@@ -144,6 +175,7 @@ h2 {
   color: var(--text-main);
   padding: 0.48rem 0.65rem;
   border-radius: 4px;
+  font-family: var(--font-sans);
   font-size: 0.84rem;
   outline: none;
 }
@@ -154,14 +186,15 @@ h2 {
 }
 
 .search-box button {
+  font-family: var(--font-mono);
   background: var(--text-main);
   color: var(--bg-surface);
   border: 1px solid var(--text-main);
   padding: 0.48rem 0.85rem;
   border-radius: 4px;
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
-  font-size: 0.8rem;
+  font-size: 0.78rem;
 }
 
 .search-box button:hover {
@@ -175,7 +208,7 @@ body.dark-mode .search-box button:hover {
 }
 
 .status-text {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 0.72rem;
   color: var(--accent);
   margin-top: 0.45rem;
@@ -189,16 +222,19 @@ body.dark-mode .search-box button:hover {
 }
 
 .mol-btn {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
   background: transparent;
   color: var(--text-main);
   border: 1px solid transparent;
-  padding: 0.52rem 0.75rem;
+  padding: 0.5rem 0.7rem;
   border-radius: 4px;
   text-align: left;
   cursor: pointer;
+  font-family: var(--font-sans);
   font-size: 0.86rem;
   font-weight: 500;
-  transition: all 0.12s ease;
 }
 
 .mol-btn:hover {
@@ -211,6 +247,12 @@ body.dark-mode .search-box button:hover {
   border-color: var(--border);
   border-left: 3px solid var(--accent);
   font-weight: 600;
+}
+
+.key-hint {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  color: var(--text-muted);
 }
 
 .viewer-section {
@@ -234,13 +276,14 @@ body.dark-mode .search-box button:hover {
 }
 
 .toolbar button {
+  font-family: var(--font-sans);
   background: var(--bg-surface);
   color: var(--text-main);
   border: 1px solid var(--border);
   padding: 0.4rem 0.75rem;
   border-radius: 4px;
   cursor: pointer;
-  font-size: 0.8rem;
+  font-size: 0.79rem;
   font-weight: 500;
 }
 
@@ -248,21 +291,22 @@ body.dark-mode .search-box button:hover {
   border-color: var(--border-strong);
 }
 
-.toolbar button.active {
+.toolbar button.active,
+.toolbar button.measure-active {
   background: var(--text-main);
   color: var(--bg-surface);
   border-color: var(--text-main);
 }
 
 .atom-banner {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   background: var(--bg-surface);
   border: 1px solid var(--border);
   border-left: 3px solid var(--accent);
   color: var(--text-main);
   padding: 0.48rem 0.75rem;
   border-radius: 4px;
-  font-size: 0.76rem;
+  font-size: 0.75rem;
   margin-bottom: 0.75rem;
 }
 
@@ -281,7 +325,7 @@ body.dark-mode .search-box button:hover {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.85rem;
+  gap: 0.9rem;
   background: var(--bg-surface);
   border: 1px solid var(--border);
   border-radius: 4px;
@@ -291,7 +335,7 @@ body.dark-mode .search-box button:hover {
 }
 
 .legend-title {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-weight: 600;
   font-size: 0.72rem;
   color: var(--text-muted);
@@ -322,28 +366,29 @@ body.dark-mode .search-box button:hover {
 
 .hint {
   text-align: right;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.72rem;
+  font-family: var(--font-mono);
+  font-size: 0.71rem;
   color: var(--text-muted);
   margin-top: 0.45rem;
 }
 
 .mol-header {
-  margin-bottom: 1.15rem;
+  margin-bottom: 1.1rem;
 }
 
 #mol-name {
-  font-size: 1.35rem;
+  font-family: var(--font-serif);
+  font-size: 1.65rem;
   font-weight: 600;
   text-transform: none;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.01em;
   color: var(--text-main);
   margin-bottom: 0.45rem;
 }
 
 .badge {
   display: inline-block;
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   background: var(--bg-subtle);
   color: var(--text-main);
   border: 1px solid var(--border);
@@ -357,7 +402,7 @@ body.dark-mode .search-box button:hover {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 0.5rem;
-  margin-bottom: 1.15rem;
+  margin-bottom: 1.1rem;
 }
 
 .metric-card {
@@ -369,7 +414,8 @@ body.dark-mode .search-box button:hover {
 
 .metric-label {
   display: block;
-  font-size: 0.68rem;
+  font-family: var(--font-mono);
+  font-size: 0.66rem;
   text-transform: uppercase;
   letter-spacing: 0.06em;
   color: var(--text-muted);
@@ -377,7 +423,7 @@ body.dark-mode .search-box button:hover {
 }
 
 .metric-value {
-  font-family: 'JetBrains Mono', monospace;
+  font-family: var(--font-mono);
   font-size: 0.82rem;
   font-weight: 600;
   color: var(--text-main);
@@ -390,7 +436,8 @@ body.dark-mode .search-box button:hover {
 }
 
 .info-block h3 {
-  font-size: 0.7rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
   font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.07em;
@@ -405,11 +452,103 @@ body.dark-mode .search-box button:hover {
   word-break: break-word;
 }
 
+.bench-note-box {
+  background: var(--note-bg);
+  border: 1px solid var(--note-border);
+  border-radius: 4px;
+  padding: 0.9rem;
+  margin-top: 0.5rem;
+}
+
+.bench-note-header {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--accent);
+  margin-bottom: 0.45rem;
+}
+
+.note-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.bench-note-box p {
+  font-size: 0.85rem;
+  line-height: 1.58;
+  color: var(--text-main);
+}
+
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  z-index: 50;
+}
+
+.modal-backdrop.hidden {
+  display: none;
+}
+
+.modal-card {
+  background: var(--bg-surface);
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  max-width: 480px;
+  width: 100%;
+  padding: 1.5rem;
+}
+
+.modal-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.85rem;
+}
+
+.modal-top h3 {
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+}
+
+.close-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-main);
+  font-size: 1.4rem;
+  cursor: pointer;
+}
+
+.modal-card p {
+  font-size: 0.9rem;
+  line-height: 1.65;
+  color: var(--text-main);
+}
+
+.modal-sign {
+  font-family: var(--font-mono);
+  font-size: 0.8rem !important;
+  color: var(--accent) !important;
+  margin-top: 1rem;
+  font-weight: 600;
+}
+
 footer {
   background: var(--bg-surface);
   padding: 0.7rem 1.75rem;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.72rem;
+  font-family: var(--font-mono);
+  font-size: 0.71rem;
   color: var(--text-muted);
   display: flex;
   justify-content: space-between;
