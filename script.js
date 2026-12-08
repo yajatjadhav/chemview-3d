@@ -1,7 +1,7 @@
 const ELEMENT_NAMES = {
-  H: "Hydrogen", C: "Carbon", N: "Nitrogen", O: "Oxygen",
-  F: "Fluorine", P: "Phosphorus", S: "Sulfur", Cl: "Chlorine",
-  Br: "Bromine", I: "Iodine", Na: "Sodium", Mg: "Magnesium", Fe: "Iron"
+  H: "Hydrogen (White)", C: "Carbon (Grey)", N: "Nitrogen (Blue)", O: "Oxygen (Red)",
+  F: "Fluorine (Green)", P: "Phosphorus (Orange)", S: "Sulfur (Yellow)", Cl: "Chlorine (Green)",
+  Br: "Bromine (Dark Red)", I: "Iodine (Violet)", Na: "Sodium", Mg: "Magnesium", Fe: "Iron"
 };
 
 const MOLECULES = [
@@ -77,13 +77,24 @@ let isSpinning = false;
 
 window.addEventListener("DOMContentLoaded", () => {
   const container = document.getElementById("viewer-container");
-  viewer = $3Dmol.createViewer(container, { backgroundColor: "#020617" });
+  // Pure jet-black (#000000) background for the 3D viewer
+  viewer = $3Dmol.createViewer(container, { backgroundColor: "#000000" });
 
   renderMoleculeButtons();
   setupControls();
+  setupThemeToggle();
   setupSearch();
   loadMolecule(MOLECULES[0]);
 });
+
+function setupThemeToggle() {
+  const themeBtn = document.getElementById("theme-btn");
+  themeBtn.onclick = () => {
+    document.body.classList.toggle("dark-mode");
+    const isDark = document.body.classList.contains("dark-mode");
+    themeBtn.textContent = isDark ? "Light Mode" : "Dark Mode";
+  };
+}
 
 function renderMoleculeButtons() {
   const list = document.getElementById("molecule-list");
@@ -102,7 +113,6 @@ function renderMoleculeButtons() {
 }
 
 async function fetchPubChemSDF(cid) {
-  // Try 3D conformer first, then fall back to 2D structure if 3D is unavailable
   const url3d = `https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/${cid}/SDF?record_type=3d`;
   const res3d = await fetch(url3d);
   if (res3d.ok) {
@@ -128,6 +138,7 @@ async function loadMolecule(mol) {
   try {
     const { sdf, is3D } = await fetchPubChemSDF(mol.cid);
     viewer.clear();
+    viewer.setBackgroundColor("#000000");
     viewer.addModel(sdf, "sdf");
     applyStyle(currentStyle);
     enableAtomClick();
@@ -146,7 +157,7 @@ function enableAtomClick() {
   viewer.setClickable({}, true, (atom) => {
     const fullName = ELEMENT_NAMES[atom.elem] || atom.elem;
     const banner = document.getElementById("atom-banner");
-    banner.textContent = `Selected Atom: ${fullName} (${atom.elem}) • Index #${atom.serial} • Coordinates: (${atom.x.toFixed(2)}, ${atom.y.toFixed(2)}, ${atom.z.toFixed(2)})`;
+    banner.textContent = `Selected Atom: ${fullName} • Symbol: ${atom.elem} • Index #${atom.serial} • XYZ: (${atom.x.toFixed(2)}, ${atom.y.toFixed(2)}, ${atom.z.toFixed(2)})`;
   });
 }
 
