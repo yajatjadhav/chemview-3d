@@ -9,8 +9,19 @@
   --text-main: #18181b;
   --text-muted: #52525b;
   --accent: #0f766e;
-  --accent-hover: #115e59;
-  --canvas-bg: #121316;
+  --canvas-bg: #000000;
+}
+
+body.dark-mode {
+  --bg-page: #09090b;
+  --bg-surface: #111113;
+  --bg-subtle: #1c1c1f;
+  --border: #27272a;
+  --border-strong: #e4e4e7;
+  --text-main: #f4f4f5;
+  --text-muted: #a1a1aa;
+  --accent: #2dd4bf;
+  --canvas-bg: #000000;
 }
 
 * {
@@ -27,6 +38,7 @@ body {
   display: flex;
   flex-direction: column;
   -webkit-font-smoothing: antialiased;
+  transition: background 0.15s ease, color 0.15s ease;
 }
 
 header {
@@ -40,6 +52,13 @@ header {
   gap: 0.75rem;
 }
 
+.header-title {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
 header h1 {
   font-family: 'JetBrains Mono', monospace;
   font-size: 1.15rem;
@@ -51,6 +70,23 @@ header h1 {
 header p {
   font-size: 0.85rem;
   color: var(--text-muted);
+}
+
+.theme-toggle {
+  font-family: 'JetBrains Mono', monospace;
+  background: var(--bg-subtle);
+  color: var(--text-main);
+  border: 1px solid var(--border);
+  padding: 0.42rem 0.85rem;
+  border-radius: 4px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.theme-toggle:hover {
+  border-color: var(--border-strong);
 }
 
 .workspace {
@@ -93,7 +129,6 @@ h2 {
   border-radius: 4px;
   font-size: 0.85rem;
   outline: none;
-  transition: border-color 0.15s;
 }
 
 .search-box input:focus {
@@ -103,19 +138,19 @@ h2 {
 
 .search-box button {
   background: var(--text-main);
-  color: #ffffff;
+  color: var(--bg-surface);
   border: 1px solid var(--text-main);
   padding: 0.5rem 0.85rem;
   border-radius: 4px;
-  font-weight: 500;
+  font-weight: 600;
   cursor: pointer;
   font-size: 0.82rem;
-  transition: background 0.15s;
 }
 
 .search-box button:hover {
   background: var(--accent);
   border-color: var(--accent);
+  color: #000000;
 }
 
 .status-text {
@@ -179,7 +214,6 @@ h2 {
   cursor: pointer;
   font-size: 0.82rem;
   font-weight: 500;
-  transition: all 0.12s ease;
 }
 
 .toolbar button:hover {
@@ -188,7 +222,7 @@ h2 {
 
 .toolbar button.active {
   background: var(--text-main);
-  color: #ffffff;
+  color: var(--bg-surface);
   border-color: var(--text-main);
 }
 
@@ -208,19 +242,64 @@ h2 {
   position: relative;
   width: 100%;
   flex: 1;
-  min-height: 430px;
-  background: var(--canvas-bg);
-  border: 1px solid var(--border-strong);
+  min-height: 410px;
+  background: #000000;
+  border: 1px solid var(--border);
   border-radius: 4px;
   overflow: hidden;
 }
+
+/* CPK Atom Color Legend Bar */
+.legend-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.85rem;
+  background: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0.5rem 0.75rem;
+  margin-top: 0.65rem;
+  font-size: 0.78rem;
+  color: var(--text-main);
+}
+
+.legend-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-weight: 600;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-weight: 500;
+}
+
+.dot {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  display: inline-block;
+  border: 1px solid rgba(128, 128, 128, 0.5);
+}
+
+.c-carbon   { background: #909090; }
+.c-hydrogen { background: #ffffff; }
+.c-oxygen   { background: #ff0d0d; }
+.c-nitrogen { background: #3050f8; }
+.c-sulfur   { background: #ffff30; }
+.c-halogen  { background: #1ff01f; }
 
 .hint {
   text-align: right;
   font-family: 'JetBrains Mono', monospace;
   font-size: 0.74rem;
   color: var(--text-muted);
-  margin-top: 0.55rem;
+  margin-top: 0.45rem;
 }
 
 #mol-name {
