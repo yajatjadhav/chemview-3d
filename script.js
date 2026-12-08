@@ -11,7 +11,7 @@ const MOLECULES = [
     formula: "C8H10N4O2",
     mass: "194.19 g/mol",
     groups: "Amide, Alkene, Imidazole Ring",
-    desc: "Natural alkaloid stimulant that acts as a competitive antagonist at adenosine receptors."
+    note: "Notice the fused purine ring system: nitrogen lone pairs delocalize into the adjacent carbonyls, keeping the bicyclic core nearly planar."
   },
   {
     name: "Aspirin",
@@ -19,7 +19,7 @@ const MOLECULES = [
     formula: "C9H8O4",
     mass: "180.16 g/mol",
     groups: "Carboxylic Acid, Ester, Aromatic Ring",
-    desc: "Analgesic and anti-inflammatory agent synthesized via acetylation of salicylic acid."
+    note: "Ortho-substituted benzene ring: the bulky ester and carboxylic acid groups sit on adjacent carbons, twisting slightly out of the ring plane to reduce steric clash."
   },
   {
     name: "D-Glucose",
@@ -27,7 +27,7 @@ const MOLECULES = [
     formula: "C6H12O6",
     mass: "180.16 g/mol",
     groups: "Aldehyde (open-chain), Multiple Hydroxyl (-OH) groups",
-    desc: "Primary monosaccharide energy substrate for cellular glycolysis and respiration."
+    note: "Four chiral centers along the carbon backbone give D-glucose its exact stereochemistry—flipping even one -OH group turns it into galactose or mannose."
   },
   {
     name: "Benzene",
@@ -35,7 +35,7 @@ const MOLECULES = [
     formula: "C6H6",
     mass: "78.11 g/mol",
     groups: "Conjugated Aromatic Ring (sp2 hybridized)",
-    desc: "Planar cyclic hydrocarbon with delocalized pi-electrons; archetype of aromaticity."
+    note: "Try Measure Bond on any two adjacent carbons: every C-C bond is identical (~1.40 A), halfway between a single bond (1.54 A) and double bond (1.34 A)."
   },
   {
     name: "L-Alanine",
@@ -43,7 +43,7 @@ const MOLECULES = [
     formula: "C3H7NO2",
     mass: "89.09 g/mol",
     groups: "Primary Amine (-NH2), Carboxylic Acid (-COOH), Chiral alpha-Carbon",
-    desc: "Non-polar aliphatic alpha-amino acid incorporated into polypeptide chains."
+    note: "Classic tetrahedral sp3 alpha-carbon bonded to four distinct groups (-H, -CH3, -NH2, -COOH), making it the simplest chiral proteinogenic amino acid."
   },
   {
     name: "Dopamine",
@@ -51,7 +51,7 @@ const MOLECULES = [
     formula: "C8H11NO2",
     mass: "153.18 g/mol",
     groups: "Catechol (2 Phenolic -OH), Primary Amine",
-    desc: "Catecholamine neurotransmitter modulating reward pathways and motor control."
+    note: "The flexible two-carbon ethylamine chain lets the terminal -NH2 group rotate freely to dock inside dopamine receptor pockets."
   },
   {
     name: "Cholesterol",
@@ -59,7 +59,7 @@ const MOLECULES = [
     formula: "C27H46O",
     mass: "386.65 g/mol",
     groups: "Steroid Tetracyclic Core, Secondary Alcohol, Alkene",
-    desc: "Amphipathic sterol regulating eukaryotic membrane fluidity and steroidogenesis."
+    note: "Switch to Space-Filling view to see how rigid and flat the four fused steroid rings are—this lets cholesterol pack tightly between phospholipid tails."
   },
   {
     name: "Capsaicin",
@@ -67,7 +67,7 @@ const MOLECULES = [
     formula: "C18H27NO3",
     mass: "305.41 g/mol",
     groups: "Vanillyl Phenol, Ether, Amide, Alkene",
-    desc: "Selective agonist of TRPV1 ion channels on mammalian nociceptive neurons."
+    note: "Combines a polar aromatic head with a long hydrophobic hydrocarbon tail, allowing it to slip into the transmembrane pocket of TRPV1 heat channels."
   }
 ];
 
@@ -75,6 +75,8 @@ let viewer = null;
 let currentStyle = "ballstick";
 let isSpinning = false;
 let showLabels = false;
+let measureMode = false;
+let firstAtom = null;
 let currentName = "Caffeine";
 
 function formatFormula(rawFormula) {
@@ -88,6 +90,7 @@ window.addEventListener("DOMContentLoaded", () => {
   renderMoleculeButtons();
   setupControls();
   setupHeaderActions();
+  setupKeyboardShortcuts();
   setupSearch();
   loadMolecule(MOLECULES[0]);
 });
@@ -103,12 +106,39 @@ function setupHeaderActions() {
   const exportBtn = document.getElementById("export-btn");
   exportBtn.onclick = () => {
     if (!viewer) return;
-    const pngData = viewer.pngURI();
     const link = document.createElement("a");
-    link.href = pngData;
+    link.href = viewer.pngURI();
     link.download = `${currentName.toLowerCase().replace(/\s+/g, "-")}-3d.png`;
     link.click();
   };
+
+  const modal = document.getElementById("about-modal");
+  document.getElementById("about-btn").onclick = () => modal.classList.remove("hidden");
+  document.getElementById("close-modal").onclick = () => modal.classList.add("hidden");
+  modal.onclick = (e) => {
+    if (e.target === modal) modal.classList.add("hidden");
+  };
+}
+
+function setupKeyboardShortcuts() {
+  window.addEventListener("keydown", (e) => {
+    if (document.activeElement.tagName === "INPUT") return;
+
+    if (e.key >= "1" && e.key <= "8") {
+      const idx = parseInt(e.key, 10) - 1;
+      if (MOLECULES[idx]) {
+        const buttons = document.querySelectorAll(".mol-btn");
+        buttons.forEach(b => b.classList.remove("active"));
+        if (buttons[idx]) buttons[idx].classList.add("active");
+        loadMolecule(MOLECULES[idx]);
+      }
+    } else if (e.code === "Space") {
+      e.preventDefault();
+      document.getElementById("spin-btn").click();
+    } else if (e.key.toLowerCase() === "l") {
+      document.getElementById("labels-btn").click();
+    }
+  });
 }
 
 function renderMoleculeButtons() {
@@ -116,7 +146,7 @@ function renderMoleculeButtons() {
   MOLECULES.forEach((mol, index) => {
     const btn = document.createElement("button");
     btn.className = "mol-btn" + (index === 0 ? " active" : "");
-    btn.textContent = mol.name;
+    btn.innerHTML = `<span>${mol.name}</span><span class="key-hint">[${index + 1}]</span>`;
     btn.onclick = () => {
       document.querySelectorAll(".mol-btn").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
@@ -130,32 +160,32 @@ function renderMoleculeButtons() {
 async function fetchPubChemSDF(cid) {
   const url3d = `https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/${cid}/SDF?record_type=3d`;
   const res3d = await fetch(url3d);
-  if (res3d.ok) {
-    return { sdf: await res3d.text(), is3D: true };
-  }
+  if (res3d.ok) return { sdf: await res3d.text(), is3D: true };
+
   const url2d = `https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/${cid}/SDF`;
   const res2d = await fetch(url2d);
-  if (res2d.ok) {
-    return { sdf: await res2d.text(), is3D: false };
-  }
+  if (res2d.ok) return { sdf: await res2d.text(), is3D: false };
+
   throw new Error("Structure file unavailable");
 }
 
 async function loadMolecule(mol) {
   currentName = mol.name;
+  firstAtom = null;
   const status = document.getElementById("search-status");
   document.getElementById("mol-name").textContent = mol.name;
   document.getElementById("mol-formula").innerHTML = formatFormula(mol.formula);
   document.getElementById("mol-mass").textContent = mol.mass;
   document.getElementById("mol-cid").textContent = `#${mol.cid}`;
   document.getElementById("mol-groups").textContent = mol.groups;
-  document.getElementById("mol-desc").textContent = mol.desc;
+  document.getElementById("mol-note").textContent = mol.note;
   document.getElementById("atom-banner").textContent = "Loading structure...";
 
   try {
     const { sdf, is3D } = await fetchPubChemSDF(mol.cid);
     viewer.clear();
     viewer.removeAllLabels();
+    viewer.removeAllShapes();
     viewer.setBackgroundColor("#000000");
     viewer.addModel(sdf, "sdf");
     applyStyle(currentStyle);
@@ -164,10 +194,10 @@ async function loadMolecule(mol) {
     viewer.zoomTo();
     viewer.render();
     document.getElementById("atom-banner").textContent = is3D
-      ? "Select any atom in the viewport to inspect element & 3D coordinates"
-      : "Loaded 2D structure (3D conformer unavailable) • Click any atom to inspect";
+      ? (measureMode ? "Measure Mode: Click the FIRST atom" : "Click any atom to inspect element & coordinates — or toggle Measure Bond")
+      : "Loaded 2D conformer (3D unavailable on PubChem) • Click any atom to inspect";
   } catch (err) {
-    document.getElementById("atom-banner").textContent = "Could not load 3D model for this compound.";
+    document.getElementById("atom-banner").textContent = "Could not load model for this compound.";
     if (status) status.textContent = "Structure unavailable on PubChem.";
   }
 }
@@ -179,7 +209,7 @@ function renderAtomLabels() {
     if (atom.elem !== "H") {
       viewer.addLabel(atom.elem, {
         position: { x: atom.x, y: atom.y, z: atom.z },
-        backgroundColor: "rgba(0,0,0,0.65)",
+        backgroundColor: "rgba(0,0,0,0.7)",
         fontColor: "#ffffff",
         fontSize: 11,
         borderThickness: 0,
@@ -191,9 +221,37 @@ function renderAtomLabels() {
 
 function enableAtomClick() {
   viewer.setClickable({}, true, (atom) => {
-    const fullName = ELEMENT_NAMES[atom.elem] || atom.elem;
     const banner = document.getElementById("atom-banner");
-    banner.textContent = `Atom: ${fullName} • Symbol: ${atom.elem} • Index #${atom.serial} • XYZ: (${atom.x.toFixed(2)}, ${atom.y.toFixed(2)}, ${atom.z.toFixed(2)})`;
+
+    if (measureMode) {
+      if (!firstAtom) {
+        firstAtom = atom;
+        viewer.removeAllShapes();
+        viewer.render();
+        banner.textContent = `First atom: ${atom.elem}#${atom.serial} — now click a SECOND atom to measure distance`;
+      } else {
+        const dx = atom.x - firstAtom.x;
+        const dy = atom.y - firstAtom.y;
+        const dz = atom.z - firstAtom.z;
+        const dist = Math.sqrt(dx * dx + dy * dy + dz * dz).toFixed(2);
+
+        viewer.addCylinder({
+          start: { x: firstAtom.x, y: firstAtom.y, z: firstAtom.z },
+          end: { x: atom.x, y: atom.y, z: atom.z },
+          radius: 0.06,
+          dashed: true,
+          color: "#facc15"
+        });
+        viewer.render();
+
+        banner.textContent = `Distance (${firstAtom.elem}#${firstAtom.serial} ↔ ${atom.elem}#${atom.serial}): ${dist} Å (Angstroms)`;
+        firstAtom = null;
+      }
+      return;
+    }
+
+    const fullName = ELEMENT_NAMES[atom.elem] || atom.elem;
+    banner.textContent = `Atom: ${fullName} • Symbol: ${atom.elem} • #${atom.serial} • XYZ: (${atom.x.toFixed(2)}, ${atom.y.toFixed(2)}, ${atom.z.toFixed(2)})`;
   });
 }
 
@@ -227,6 +285,19 @@ function setupControls() {
     };
   });
 
+  const measureBtn = document.getElementById("measure-btn");
+  measureBtn.onclick = () => {
+    measureMode = !measureMode;
+    firstAtom = null;
+    viewer.removeAllShapes();
+    viewer.render();
+    measureBtn.classList.toggle("measure-active", measureMode);
+    measureBtn.textContent = `Measure Bond: ${measureMode ? "ON" : "OFF"}`;
+    document.getElementById("atom-banner").textContent = measureMode
+      ? "Measure Mode ON: Click any first atom, then a second atom to measure distance in Å"
+      : "Click any atom to inspect element & coordinates";
+  };
+
   const labelsBtn = document.getElementById("labels-btn");
   labelsBtn.onclick = () => {
     showLabels = !showLabels;
@@ -236,18 +307,19 @@ function setupControls() {
       viewer.removeAllLabels();
     }
     viewer.render();
-    labelsBtn.textContent = `Atom Labels: ${showLabels ? "ON" : "OFF"}`;
+    labelsBtn.textContent = `Labels [L]: ${showLabels ? "ON" : "OFF"}`;
   };
 
   const spinBtn = document.getElementById("spin-btn");
   spinBtn.onclick = () => {
     isSpinning = !isSpinning;
     viewer.spin(isSpinning ? "y" : false, 0.8);
-    spinBtn.textContent = `Auto-Spin: ${isSpinning ? "ON" : "OFF"}`;
+    spinBtn.textContent = `Spin [Space]: ${isSpinning ? "ON" : "OFF"}`;
   };
 
-  const resetBtn = document.getElementById("reset-btn");
-  resetBtn.onclick = () => {
+  document.getElementById("reset-btn").onclick = () => {
+    viewer.removeAllShapes();
+    firstAtom = null;
     viewer.zoomTo();
     viewer.render();
   };
@@ -281,7 +353,7 @@ function setupSearch() {
         formula: props.MolecularFormula,
         mass: `${props.MolecularWeight} g/mol`,
         groups: props.IUPACName || "PubChem Indexed Compound",
-        desc: `3D structural conformer and physicochemical metadata retrieved dynamically from NCBI PubChem (CID #${props.CID}).`
+        note: `Fetched live from NCBI PubChem (CID #${props.CID}). Toggle Measure Bond to check interatomic distances across this conformer.`
       });
     } catch (err) {
       status.textContent = "Compound not found. Try a standard English name.";
