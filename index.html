@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ChemView 3D — Molecular Structure &amp; Stereochemistry Explorer</title>
+  <title>ChemView 3D — Built by Yajat Jadhav</title>
   <link rel="stylesheet" href="style.css" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/3Dmol/3.0.0/3Dmol-min.js"></script>
 </head>
@@ -11,11 +11,12 @@
   <header>
     <div class="header-title">
       <h1>ChemView <span class="version-tag">3D</span></h1>
-      <span class="divider">|</span>
-      <p>Interactive Molecular Structure &amp; Stereochemistry Explorer</p>
+      <span class="divider">/</span>
+      <p>Molecular Structure &amp; Bond-Distance Bench</p>
     </div>
     <div class="header-actions">
-      <button id="export-btn" class="header-btn" title="Save 3D view as PNG">Export PNG</button>
+      <button id="about-btn" class="header-btn">Why I Built This</button>
+      <button id="export-btn" class="header-btn">Export PNG</button>
       <button id="theme-btn" class="header-btn">Dark Mode</button>
     </div>
   </header>
@@ -23,14 +24,17 @@
   <main class="workspace">
     <!-- Left Sidebar: Search + Curated Library -->
     <aside class="panel sidebar">
-      <h2>Compound Lookup</h2>
+      <h2>PubChem Lookup</h2>
       <form id="search-form" class="search-box">
-        <input type="text" id="search-input" placeholder="Search PubChem (e.g. Serotonin)" required />
+        <input type="text" id="search-input" placeholder="Search any compound..." required />
         <button type="submit">Load</button>
       </form>
       <p id="search-status" class="status-text"></p>
 
-      <h2 style="margin-top: 1.4rem;">Curated Library</h2>
+      <div class="section-row">
+        <h2>Bench Presets</h2>
+        <span class="shortcut-badge">Keys 1–8</span>
+      </div>
       <div id="molecule-list" class="btn-list"></div>
     </aside>
 
@@ -43,30 +47,31 @@
           <button class="style-btn" data-style="stick">Stick</button>
         </div>
         <div class="btn-group">
-          <button id="labels-btn">Atom Labels: OFF</button>
-          <button id="spin-btn">Auto-Spin: OFF</button>
-          <button id="reset-btn">Reset View</button>
+          <button id="measure-btn" title="Click two atoms to measure distance in Angstroms">Measure Bond: OFF</button>
+          <button id="labels-btn">Labels [L]: OFF</button>
+          <button id="spin-btn">Spin [Space]: OFF</button>
+          <button id="reset-btn">Reset</button>
         </div>
       </div>
 
-      <div id="atom-banner" class="atom-banner">Select any atom in the viewport to inspect element &amp; 3D coordinates</div>
+      <div id="atom-banner" class="atom-banner">Click any atom to inspect element &amp; coordinates — or toggle Measure Bond</div>
       <div id="viewer-container"></div>
 
       <!-- CPK Color Key -->
       <div class="legend-bar">
         <span class="legend-title">CPK Key:</span>
-        <span class="legend-item"><i class="dot c-carbon"></i>C (Carbon)</span>
-        <span class="legend-item"><i class="dot c-hydrogen"></i>H (Hydrogen)</span>
-        <span class="legend-item"><i class="dot c-oxygen"></i>O (Oxygen)</span>
-        <span class="legend-item"><i class="dot c-nitrogen"></i>N (Nitrogen)</span>
-        <span class="legend-item"><i class="dot c-sulfur"></i>S (Sulfur)</span>
-        <span class="legend-item"><i class="dot c-halogen"></i>Cl/F (Halogen)</span>
+        <span class="legend-item"><i class="dot c-carbon"></i>C</span>
+        <span class="legend-item"><i class="dot c-hydrogen"></i>H</span>
+        <span class="legend-item"><i class="dot c-oxygen"></i>O</span>
+        <span class="legend-item"><i class="dot c-nitrogen"></i>N</span>
+        <span class="legend-item"><i class="dot c-sulfur"></i>S</span>
+        <span class="legend-item"><i class="dot c-halogen"></i>Cl/F</span>
       </div>
 
-      <p class="hint">Left-drag: Rotate • Scroll: Zoom • Right-drag: Pan • Click sphere: Inspect</p>
+      <p class="hint">Left-drag: Rotate • Scroll: Zoom • Right-drag: Pan • Keys 1–8: Switch presets</p>
     </section>
 
-    <!-- Right Sidebar: Quantitative & Structural Data -->
+    <!-- Right Sidebar: Quantitative & Bench Notes -->
     <aside class="panel info-panel">
       <div class="mol-header">
         <h2 id="mol-name">Caffeine</h2>
@@ -85,19 +90,38 @@
       </div>
 
       <div class="info-block">
-        <h3>Functional Groups / IUPAC Nomenclature</h3>
+        <h3>Functional Groups / IUPAC</h3>
         <p id="mol-groups">Amide, Alkene, Imidazole Ring</p>
       </div>
-      <div class="info-block">
-        <h3>Chemical &amp; Biological Context</h3>
-        <p id="mol-desc">Natural alkaloid stimulant that acts as a competitive antagonist at adenosine receptors.</p>
+
+      <div class="bench-note-box">
+        <div class="bench-note-header">
+          <span class="note-dot"></span>
+          <span>Bench Note</span>
+        </div>
+        <p id="mol-note">Notice the fused purine ring system: nitrogen lone pairs conjugate into the carbonyls, keeping the core nearly planar.</p>
       </div>
     </aside>
   </main>
 
+  <!-- Personal Builder Story Modal -->
+  <div id="about-modal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-top">
+        <h3>About ChemView 3D</h3>
+        <button id="close-modal" class="close-btn">&times;</button>
+      </div>
+      <p>
+        I built <strong>ChemView 3D</strong> right after finishing my first semester of BS-MS coursework at IISER Pune.
+        Studying organic stereochemistry and molecular geometry from flat 2D textbook diagrams makes it hard to visualize bond angles and spatial crowding—so I wanted a fast, zero-install bench where anyone can pull real 3D conformers from PubChem and measure exact bond distances in Angstroms.
+      </p>
+      <p class="modal-sign">— Yajat Jadhav</p>
+    </div>
+  </div>
+
   <footer>
-    <span>Structural data retrieved via NCBI PubChem PUG REST API • Rendered with 3Dmol.js WebGL</span>
-    <span>Developed by Yajat Jadhav</span>
+    <span>NCBI PubChem PUG REST API • 3Dmol.js WebGL</span>
+    <span>Hand-built by <strong>Yajat Jadhav</strong> • BS-MS, IISER Pune</span>
   </footer>
 
   <script src="script.js"></script>
