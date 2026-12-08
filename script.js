@@ -101,21 +101,45 @@ function renderMoleculeButtons() {
   });
 }
 
-function loadMolecule(mol) {
+async function fetchPubChemSDF(cid) {
+  // Try 3D conformer first, then fall back to 2D structure if 3D is unavailable
+  const url3d = `https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/${cid}/SDF?record_type=3d`;
+  const res3d = await fetch(url3d);
+  if (res3d.ok) {
+    return { sdf: await res3d.text(), is3D: true };
+  }
+  const url2d = `https://pubchem.ncbi.nlm.nih.gov/rest/pug/compound/cid/${cid}/SDF`;
+  const res2d = await fetch(url2d);
+  if (res2d.ok) {
+    return { sdf: await res2d.text(), is3D: false };
+  }
+  throw new Error("Structure file unavailable");
+}
+
+async function loadMolecule(mol) {
+  const status = document.getElementById("search-status");
   document.getElementById("mol-name").textContent = mol.name;
   document.getElementById("mol-formula").textContent = mol.formula;
   document.getElementById("mol-mass").textContent = mol.mass;
   document.getElementById("mol-groups").textContent = mol.groups;
   document.getElementById("mol-desc").textContent = mol.desc;
-  document.getElementById("atom-banner").textContent = "Click any atom on the 3D model to inspect element details";
+  document.getElementById("atom-banner").textContent = "Loading structure...";
 
-  viewer.clear();
-  $3Dmol.download(`cid:${mol.cid}`, viewer, {}, () => {
+  try {
+    const { sdf, is3D } = await fetchPubChemSDF(mol.cid);
+    viewer.clear();
+    viewer.addModel(sdf, "sdf");
     applyStyle(currentStyle);
     enableAtomClick();
     viewer.zoomTo();
     viewer.render();
-  });
+    document.getElementById("atom-banner").textContent = is3D
+      ? "Click any atom on the 3D model to inspect element details"
+      : "Loaded 2D structure (3D conformer unavailable) • Click any atom to inspect";
+  } catch (err) {
+    document.getElementById("atom-banner").textContent = "Could not load 3D model for this compound.";
+    if (status) status.textContent = "Structure unavailable on PubChem.";
+  }
 }
 
 function enableAtomClick() {
@@ -186,16 +210,16 @@ function setupSearch() {
       document.querySelectorAll(".mol-btn").forEach(b => b.classList.remove("active"));
       status.textContent = `Loaded CID ${props.CID}`;
 
-      loadMolecule({
+      await loadMolecule({
         name: query.charAt(0).toUpperCase() + query.slice(1),
         cid: props.CID,
         formula: props.MolecularFormula,
         mass: `${props.MolecularWeight} g/mol`,
         groups: props.IUPACName || "PubChem Indexed Compound",
-        desc: `Live 3D conformer retrieved from the NCBI PubChem database (Compound ID: ${props.CID}).`
+        desc: `Structure retrieved from NCBI PubChem (Compound ID: ${props.CID}).`
       });
     } catch (err) {
-      status.textContent = "Molecule not found. Try a standard English name (e.g., Ethanol).";
+      status.textContent = "Not found. Try a single chemical name (e.g., Ethanol, Nicotine).";
     }
   };
 }
