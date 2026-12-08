@@ -5,7 +5,6 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ChemView 3D — Interactive Molecule Explorer</title>
   <link rel="stylesheet" href="style.css" />
-  <!-- 3Dmol.js library (free open-source WebGL molecular viewer) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/3Dmol/3.0.0/3Dmol-min.js"></script>
 </head>
 <body>
@@ -15,9 +14,16 @@
   </header>
 
   <main class="workspace">
-    <!-- Left Sidebar: Molecule Buttons -->
+    <!-- Left Sidebar: Search + Preset Molecules -->
     <aside class="panel sidebar">
-      <h2>Select a Molecule</h2>
+      <h2>Search Any Molecule</h2>
+      <form id="search-form" class="search-box">
+        <input type="text" id="search-input" placeholder="e.g. Serotonin, Ethanol..." required />
+        <button type="submit">Load</button>
+      </form>
+      <p id="search-status" class="status-text"></p>
+
+      <h2 style="margin-top: 1.2rem;">Featured Presets</h2>
       <div id="molecule-list" class="btn-list"></div>
     </aside>
 
@@ -29,25 +35,26 @@
         <button class="style-btn" data-style="stick">Stick</button>
         <button id="spin-btn">Auto-Spin: OFF</button>
       </div>
+      <div id="atom-banner" class="atom-banner">Click any atom on the 3D model to inspect element details</div>
       <div id="viewer-container"></div>
-      <p class="hint">Drag to rotate • Scroll to zoom • Right-click drag to pan</p>
+      <p class="hint">Drag to rotate • Scroll to zoom • Click an atom to inspect</p>
     </section>
 
-    <!-- Right Sidebar: Plain-English Chemistry Breakdown -->
+    <!-- Right Sidebar: Chemistry Breakdown -->
     <aside class="panel info-panel">
       <h2 id="mol-name">Caffeine</h2>
-      <span id="mol-formula" class="badge">C₈H₁₀N₄O₂</span>
+      <span id="mol-formula" class="badge">C8H10N4O2</span>
       <div class="info-block">
         <h3>Molar Mass</h3>
         <p id="mol-mass">194.19 g/mol</p>
       </div>
       <div class="info-block">
-        <h3>Key Functional Groups</h3>
-        <p id="mol-groups">Amide, Alkene, Tertiary Amine</p>
+        <h3>Key Functional Groups / IUPAC</h3>
+        <p id="mol-groups">Amide, Alkene, Imidazole Ring</p>
       </div>
       <div class="info-block">
-        <h3>Real-World Role</h3>
-        <p id="mol-desc">Central nervous system stimulant that blocks adenosine receptors in the brain.</p>
+        <h3>Overview</h3>
+        <p id="mol-desc">Natural alkaloid stimulant that blocks adenosine receptors, preventing drowsiness.</p>
       </div>
     </aside>
   </main>
