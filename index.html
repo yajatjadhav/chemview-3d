@@ -3,77 +3,102 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ChemView 3D — Interactive Molecule Explorer</title>
+  <title>ChemView 3D — Molecular Structure &amp; Stereochemistry Explorer</title>
   <link rel="stylesheet" href="style.css" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/3Dmol/3.0.0/3Dmol-min.js"></script>
 </head>
 <body>
   <header>
     <div class="header-title">
-      <h1>ChemView 3D</h1>
-      <p>Interactive Organic &amp; Biological Molecule Explorer</p>
+      <h1>ChemView <span class="version-tag">3D</span></h1>
+      <span class="divider">|</span>
+      <p>Interactive Molecular Structure &amp; Stereochemistry Explorer</p>
     </div>
-    <button id="theme-btn" class="theme-toggle">Dark Mode</button>
+    <div class="header-actions">
+      <button id="export-btn" class="header-btn" title="Save 3D view as PNG">Export PNG</button>
+      <button id="theme-btn" class="header-btn">Dark Mode</button>
+    </div>
   </header>
 
   <main class="workspace">
-    <!-- Left Sidebar: Search + Preset Molecules -->
+    <!-- Left Sidebar: Search + Curated Library -->
     <aside class="panel sidebar">
-      <h2>Search Any Molecule</h2>
+      <h2>Compound Lookup</h2>
       <form id="search-form" class="search-box">
-        <input type="text" id="search-input" placeholder="e.g. Serotonin, Ethanol..." required />
+        <input type="text" id="search-input" placeholder="Search PubChem (e.g. Serotonin)" required />
         <button type="submit">Load</button>
       </form>
       <p id="search-status" class="status-text"></p>
 
-      <h2 style="margin-top: 1.35rem;">Featured Presets</h2>
+      <h2 style="margin-top: 1.4rem;">Curated Library</h2>
       <div id="molecule-list" class="btn-list"></div>
     </aside>
 
-    <!-- Center: 3D Viewer Canvas + Atom Legend -->
+    <!-- Center: 3D Studio Viewport -->
     <section class="panel viewer-section">
       <div class="toolbar">
-        <button class="style-btn active" data-style="ballstick">Ball &amp; Stick</button>
-        <button class="style-btn" data-style="sphere">Space-Filling</button>
-        <button class="style-btn" data-style="stick">Stick</button>
-        <button id="spin-btn">Auto-Spin: OFF</button>
+        <div class="btn-group">
+          <button class="style-btn active" data-style="ballstick">Ball &amp; Stick</button>
+          <button class="style-btn" data-style="sphere">Space-Filling</button>
+          <button class="style-btn" data-style="stick">Stick</button>
+        </div>
+        <div class="btn-group">
+          <button id="labels-btn">Atom Labels: OFF</button>
+          <button id="spin-btn">Auto-Spin: OFF</button>
+          <button id="reset-btn">Reset View</button>
+        </div>
       </div>
 
-      <div id="atom-banner" class="atom-banner">Click any atom on the 3D model to inspect element details</div>
+      <div id="atom-banner" class="atom-banner">Select any atom in the viewport to inspect element &amp; 3D coordinates</div>
       <div id="viewer-container"></div>
 
-      <!-- CPK Atom Color Legend -->
+      <!-- CPK Color Key -->
       <div class="legend-bar">
-        <span class="legend-title">Atom Colors:</span>
-        <span class="legend-item"><i class="dot c-carbon"></i>Carbon (C)</span>
-        <span class="legend-item"><i class="dot c-hydrogen"></i>Hydrogen (H)</span>
-        <span class="legend-item"><i class="dot c-oxygen"></i>Oxygen (O)</span>
-        <span class="legend-item"><i class="dot c-nitrogen"></i>Nitrogen (N)</span>
-        <span class="legend-item"><i class="dot c-sulfur"></i>Sulfur (S)</span>
-        <span class="legend-item"><i class="dot c-halogen"></i>Halogen (Cl/F)</span>
+        <span class="legend-title">CPK Key:</span>
+        <span class="legend-item"><i class="dot c-carbon"></i>C (Carbon)</span>
+        <span class="legend-item"><i class="dot c-hydrogen"></i>H (Hydrogen)</span>
+        <span class="legend-item"><i class="dot c-oxygen"></i>O (Oxygen)</span>
+        <span class="legend-item"><i class="dot c-nitrogen"></i>N (Nitrogen)</span>
+        <span class="legend-item"><i class="dot c-sulfur"></i>S (Sulfur)</span>
+        <span class="legend-item"><i class="dot c-halogen"></i>Cl/F (Halogen)</span>
       </div>
 
-      <p class="hint">Drag to rotate • Scroll to zoom • Click any sphere to inspect</p>
+      <p class="hint">Left-drag: Rotate • Scroll: Zoom • Right-drag: Pan • Click sphere: Inspect</p>
     </section>
 
-    <!-- Right Sidebar: Chemistry Breakdown -->
+    <!-- Right Sidebar: Quantitative & Structural Data -->
     <aside class="panel info-panel">
-      <h2 id="mol-name">Caffeine</h2>
-      <span id="mol-formula" class="badge">C8H10N4O2</span>
-      <div class="info-block">
-        <h3>Molar Mass</h3>
-        <p id="mol-mass">194.19 g/mol</p>
+      <div class="mol-header">
+        <h2 id="mol-name">Caffeine</h2>
+        <span id="mol-formula" class="badge">C<sub>8</sub>H<sub>10</sub>N<sub>4</sub>O<sub>2</sub></span>
       </div>
+
+      <div class="metrics-grid">
+        <div class="metric-card">
+          <span class="metric-label">Molar Mass</span>
+          <span id="mol-mass" class="metric-value">194.19 g/mol</span>
+        </div>
+        <div class="metric-card">
+          <span class="metric-label">PubChem CID</span>
+          <span id="mol-cid" class="metric-value">#2519</span>
+        </div>
+      </div>
+
       <div class="info-block">
-        <h3>Key Functional Groups / IUPAC</h3>
+        <h3>Functional Groups / IUPAC Nomenclature</h3>
         <p id="mol-groups">Amide, Alkene, Imidazole Ring</p>
       </div>
       <div class="info-block">
-        <h3>Overview</h3>
-        <p id="mol-desc">Natural alkaloid stimulant that blocks adenosine receptors, preventing drowsiness.</p>
+        <h3>Chemical &amp; Biological Context</h3>
+        <p id="mol-desc">Natural alkaloid stimulant that acts as a competitive antagonist at adenosine receptors.</p>
       </div>
     </aside>
   </main>
+
+  <footer>
+    <span>Structural data retrieved via NCBI PubChem PUG REST API • Rendered with 3Dmol.js WebGL</span>
+    <span>Developed by Yajat Jadhav</span>
+  </footer>
 
   <script src="script.js"></script>
 </body>
