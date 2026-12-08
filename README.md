@@ -1,17 +1,15 @@
-# ChemView 3D — Interactive Molecular Structure Explorer
+# ChemView 3D — Molecular Structure & Bond-Distance Bench
 
-**Live Demo:** [https://yajatjadhav.github.io/chemview-3d/](https://yajatjadhav.github.io/chemview-3d/)
+**Live Web App:** [https://yajatjadhav.github.io/chemview-3d/](https://yajatjadhav.github.io/chemview-3d/)
 
-An interactive browser-based 3D molecular visualization tool built to explore organic and biological structures using WebGL (`3Dmol.js`) and the NCBI PubChem REST API.
+ChemView 3D is an interactive, browser-based molecular visualization and stereochemistry bench built to explore 3D chemical structures, functional groups, and interatomic distances without installing desktop software.
 
-## Key Features
-- **Live PubChem Search:** Query any chemical compound by name to fetch and render its 3D conformer, molecular formula, molar mass, and IUPAC nomenclature in real time.
-- **Interactive Atom Inspector:** Click any atom in the 3D viewport to inspect its element name, atomic symbol, index, and 3D spatial coordinates.
-- **Multiple Visualization Modes:** Toggle between Ball-and-Stick, Space-Filling (van der Waals), and Stick representations with automated Y-axis rotation.
-- **Curated Organic & Biological Presets:** Instant access to foundational molecules including Caffeine, Aspirin, D-Glucose, Benzene, L-Alanine, Dopamine, Cholesterol, and Capsaicin.
+### Key Features
+- **Live NCBI PubChem Search:** Dynamically queries the PubChem PUG REST API to fetch 3D SDF conformers, molecular formulas, molar mass, and IUPAC nomenclature for any indexed compound.
+- **Interactive Bond-Distance Ruler:** Click any two atoms in the 3D viewport to draw a vector line and calculate exact interatomic distances in Ångströms ($\text{\AA}$).
+- **Multiple WebGL Render Modes:** Toggle between Ball-and-Stick, Space-Filling (van der Waals), and Stick representations with optional atom element labels, auto-spin, and PNG snapshot export.
+- **Curated Chemistry Bench Notes:** Includes 8 organic and biological molecules (Caffeine, Aspirin, D-Glucose, Benzene, L-Alanine, Dopamine, Cholesterol, Capsaicin) with stereochemical and structural commentary.
 
-## Tech Stack
-- **Frontend:** HTML5, CSS3 (CSS Grid), Vanilla JavaScript (ES6+)
-- **3D Rendering:** 3Dmol.js (WebGL)
-- **Data Source:** NCBI PubChem PUG REST API
-- **Hosting:** GitHub Pages
+### Tech Stack
+- **Frontend:** HTML5, CSS3 (Responsive Swiss-Grid UI with Light & Dark themes), Vanilla JavaScript (ES6+)
+- **3D Rendering & Data:** `3Dmol.js` (WebGL), NCBI PubChem REST API
